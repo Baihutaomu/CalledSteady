@@ -1,6 +1,7 @@
 #include "main.h"
 #include "app.h"
 #include "bsp_console_port.h"
+#include "bsp_can.h"
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
@@ -13,5 +14,12 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
   if(huart->Instance == UART5) {
     Console_Port_ReceiveCallback(Size);
+  }
+}
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+{
+  if(hcan->Instance == CAN2) {
+    CAN_ReceiveCallback();
   }
 }

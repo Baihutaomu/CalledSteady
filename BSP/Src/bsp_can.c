@@ -1,7 +1,7 @@
 #include "bsp_can.h"
 
 #include "can.h"
-#include "bsp_stepper.h"
+#include "bsp_qd4310.h"
 
 void CAN_Init(void)
 {
@@ -12,13 +12,13 @@ void CAN_Init(void)
   filterConfig.FilterScale = CAN_FILTERSCALE_32BIT;
   filterConfig.FilterIdHigh = 0x0000;
   filterConfig.FilterIdLow = 0x0000;
-  filterConfig.FilterMaskIdHigh = 0x0000;
-  filterConfig.FilterMaskIdLow = 0x0000;
-  filterConfig.FilterFIFOAssignment = CAN_RX_FIFO0;
+  filterConfig.FilterMaskIdHigh = 0x0000; // 过滤器配置为全通，
+  filterConfig.FilterMaskIdLow = 0x0000;  // 程序内处理处理不同ID的帧
+  filterConfig.FilterFIFOAssignment = CAN_RX_FIFO0; // 所有帧存入FIFO0
   filterConfig.FilterActivation = ENABLE;
   filterConfig.SlaveStartFilterBank = 14;
   HAL_CAN_ConfigFilter(&hcan2, &filterConfig);
-  // 开启CAN
+  // 开启CAN2
   HAL_CAN_Start(&hcan2);
   // 开启接收中断
   HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO0_MSG_PENDING);
@@ -58,7 +58,7 @@ void CAN_TransmitRemote(uint32_t id, uint32_t ide)
   HAL_CAN_AddTxMessage(&hcan2, &txHeader, 0, &txMailbox);
 }
 
-void CAN_Receive(void)
+void CAN_ReceiveCallback(void)
 {
   uint8_t rxData[8];
   CAN_RxHeaderTypeDef rxHeader;
@@ -68,9 +68,8 @@ void CAN_Receive(void)
   uint32_t id = rxHeader.IDE == CAN_ID_STD ? rxHeader.StdId : rxHeader.ExtId;
   if(rxHeader.RTR == CAN_RTR_DATA) {
     // 用到CAN的各个模块的数据接收函数
-    Stepper_ReceiveData(id, rxHeader.IDE, rxData, rxHeader.DLC);
+    QD4310_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
   } else {
     // 用到CAN的各个模块的遥控接收函数
-    Stepper_ReceiveRemote(id, rxHeader.IDE);
   }
 }

@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "can.h"
 #include "dma.h"
 #include "i2c.h"
 #include "tim.h"
@@ -94,6 +95,7 @@ int main(void)
   MX_I2C2_Init();
   MX_TIM7_Init();
   MX_UART5_Init();
+  MX_CAN2_Init();
   /* USER CODE BEGIN 2 */
   App_Init();
   /* USER CODE END 2 */

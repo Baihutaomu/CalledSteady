@@ -53,6 +53,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_console.c
     BSP/Src/bsp_console_port.c
     BSP/Src/bsp_can.c
+    BSP/Src/bsp_qd4310.c
 #    Algo/Src/algo_filter.c
 #    Algo/Src/algo_pid.c
     App/Src/app.c

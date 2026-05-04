@@ -4,41 +4,30 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
-#include "bsp_oled.h"
-#include "algo_pid.h"
+#include "bsp_qd4310.h"
 
 uint8_t console_receiveData[128];
 uint8_t console_received;
 
 // 其他模块的需要被指令修改的变量的声明
-extern struct PID_t motor_pid_m1speed;
-extern struct PID_t motor_pid_m2speed;
-extern struct PID_t motor_pid_angle;
 
 void Console_ParseCommand(void)
 {
-  // float value = 0.0f;
-  // if(sscanf((char*)console_receiveData, "speedKp:%f", &value) == 1) {
-  //   motor_pid_m1speed.kp = value;
-  //   motor_pid_m2speed.kp = value;
-  // }
-  // if(sscanf((char*)console_receiveData, "speedKi:%f", &value) == 1) {
-  //   motor_pid_m1speed.ki = value;
-  //   motor_pid_m2speed.ki = value;
-  // }
-  // if(sscanf((char*)console_receiveData, "speedKd:%f", &value) == 1) {
-  //   motor_pid_m1speed.kd = value;
-  //   motor_pid_m2speed.kd = value;
-  // }
-  // if(sscanf((char*)console_receiveData, "angleKp:%f", &value) == 1) {
-  //   motor_pid_angle.kp = value;
-  // }
-  // if(sscanf((char*)console_receiveData, "angleKi:%f", &value) == 1) {
-  //   motor_pid_angle.ki = value;
-  // }
-  // if(sscanf((char*)console_receiveData, "angleKd:%f", &value) == 1) {
-  //   motor_pid_angle.kd = value;
-  // }
+  float f;
+  int i;
+  if(sscanf((char*)console_receiveData, "speed:%f", &f) == 1) {
+    QD4310_SetSpeed(f);
+  }
+  if(sscanf((char*)console_receiveData, "angle:%f", &f) == 1) {
+    QD4310_SetAngle(f);
+  }
+  if(sscanf((char*)console_receiveData, "state:%d", &i) == 1) {
+    if(i) {
+      QD4310_Enable();
+    } else {
+      QD4310_Disable();
+    }
+  }
 }
 
 void Console_Start(void)
@@ -90,5 +79,5 @@ void Console_ReceiveCallback(uint8_t *data, uint32_t length)
   console_receiveData[length] = '\0';
   console_received = 1;
 
-  // Console_ParseCommand();
+  Console_ParseCommand();
 }
