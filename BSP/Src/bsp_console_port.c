@@ -2,7 +2,6 @@
 
 #include "bsp_console.h"
 #include "usart.h"
-#include <string.h>
 
 #define RX_BUFFER_SIZE 128
 

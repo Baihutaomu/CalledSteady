@@ -9,9 +9,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   }
 }
 
-// void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
-// {
-//   if(huart->Instance == UART5) {
-//     Console_Port_ReceiveCallback(Size);
-//   }
-// }
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+  if(huart->Instance == UART5) {
+    Console_Port_ReceiveCallback(Size);
+  }
+}

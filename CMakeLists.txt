@@ -50,8 +50,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_oled.c
     BSP/Src/bsp_oled_port.c
     BSP/Src/bsp_oled_font.c
-#    BSP/Src/bsp_console.c
-#    BSP/Src/bsp_console_port.c
+    BSP/Src/bsp_console.c
+    BSP/Src/bsp_console_port.c
+    BSP/Src/bsp_can.c
 #    Algo/Src/algo_filter.c
 #    Algo/Src/algo_pid.c
     App/Src/app.c
