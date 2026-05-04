@@ -45,9 +45,6 @@ void Key_Tick(void)
     if(Key_Port_ReadPin(KEY3_GPIO_Port, KEY3_Pin) == KEY_PRESSED) {
       pressed |= KEY_3;
     }
-    if(Key_Port_ReadPin(KEY4_GPIO_Port, KEY4_Pin) == KEY_PRESSED) {
-      pressed |= KEY_4;
-    }
 
     if(key_pressed & KEY_1 && !(pressed & KEY_1)) {
       key_clicked |= KEY_1;
@@ -57,9 +54,6 @@ void Key_Tick(void)
     }
     if(key_pressed & KEY_3 && !(pressed & KEY_3)) {
       key_clicked |= KEY_3;
-    }
-    if(key_pressed & KEY_4 && !(pressed & KEY_4)) {
-      key_clicked |= KEY_4;
     }
 
     key_pressed = pressed;

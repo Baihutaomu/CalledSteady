@@ -10,8 +10,6 @@
 #define KEY2_Pin GPIO_PIN_14
 #define KEY3_GPIO_Port GPIOC
 #define KEY3_Pin GPIO_PIN_15
-#define KEY4_GPIO_Port GPIOC
-#define KEY4_Pin GPIO_PIN_2
 */
 
 #define KEY_PRESSED 0

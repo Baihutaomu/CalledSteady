@@ -45,11 +45,25 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    BSP/Src/bsp_key.c
+    BSP/Src/bsp_key_port.c
+    BSP/Src/bsp_oled.c
+    BSP/Src/bsp_oled_port.c
+    BSP/Src/bsp_oled_font.c
+#    BSP/Src/bsp_console.c
+#    BSP/Src/bsp_console_port.c
+#    Algo/Src/algo_filter.c
+#    Algo/Src/algo_pid.c
+    App/Src/app.c
+    App/Src/app_callback.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    BSP/Inc
+    Algo/Inc
+    App/Inc
 )
 
 # Add project symbols (macros)
@@ -66,3 +80,6 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 
     # Add user defined libraries
 )
+
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u_printf_float)
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u_scanf_float)
