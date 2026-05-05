@@ -2,6 +2,7 @@
 
 #include "can.h"
 #include "bsp_qd4310.h"
+#include "bsp_dmh3510.h"
 
 void CAN_Init(void)
 {
@@ -69,6 +70,7 @@ void CAN_ReceiveCallback(void)
   if(rxHeader.RTR == CAN_RTR_DATA) {
     // 用到CAN的各个模块的数据接收函数
     QD4310_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
+    DMH3510_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
   } else {
     // 用到CAN的各个模块的遥控接收函数
   }
