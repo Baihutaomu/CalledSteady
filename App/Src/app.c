@@ -11,6 +11,7 @@
 #include "bsp_qd4310.h"
 #include "bsp_dmh3510.h"
 #include "bsp_mpu6050.h"
+#include "bsp_timer.h"
 
 void App_Init(void)
 {
@@ -44,7 +45,11 @@ void App_Process(void)
 
   }
 
+  Timer_Start();
   MPU6050_Update();
+  uint16_t dt = Timer_Stop();
+
+  OLED_Printf(2, 1, "dt:%d  ", dt);
 
   float acc_x, acc_y, acc_z;
   float gyro_x, gyro_y, gyro_z;
@@ -54,9 +59,9 @@ void App_Process(void)
   // OLED_Printf(2, 1, "acc_x:%f", acc_x);
   // OLED_Printf(3, 1, "acc_y:%f", acc_y);
   // OLED_Printf(4, 1, "acc_z:%f", acc_z);
-  OLED_Printf(2, 1, "gyro_x:%f", gyro_x);
-  OLED_Printf(3, 1, "gyro_y:%f", gyro_y);
-  OLED_Printf(4, 1, "gyro_z:%f", gyro_z);
+  // OLED_Printf(2, 1, "gyro_x:%f", gyro_x);
+  // OLED_Printf(3, 1, "gyro_y:%f", gyro_y);
+  // OLED_Printf(4, 1, "gyro_z:%f", gyro_z);
 }
 
 void App_Tick(void)
