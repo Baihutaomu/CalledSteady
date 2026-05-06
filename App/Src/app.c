@@ -14,9 +14,12 @@
 #include "bsp_timer.h"
 #include "app_attitude.h"
 #include "algo_filter.h"
+#include "app_gimbal.h"
 
 void App_Init(void)
 {
+  // 启动控制台串口
+  Console_Start();
   // 初始化OLED
   OLED_Init();
   // 初始化CAN
@@ -25,10 +28,10 @@ void App_Init(void)
   QD4310_Init();
   // 初始化云台小电机
   DMH3510_Init();
-  // 开启控制台串口接收
-  Console_Start();
   // 初始化陀螺仪
-  Attitude_Init();
+  MPU6050_Init();
+  // 初始化云台
+  Gimbal_Init();
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
@@ -75,19 +78,12 @@ void App_Tick(void)
 {
   Key_Tick();
 
+  MPU6050_Update();
   Attitude_Update(0.001f);
 
   static uint32_t counter = 0;
-  // static float x_list[20], y_list[20], z_list[20];
   if(++counter >= 100) {
     counter = 0;
-
-    // float acc_x, acc_y, acc_z;
-    // MPU6050_GetAccel(&acc_x, &acc_y, &acc_z);
-    // acc_x = Filter_Mean(acc_x, x_list, 20);
-    // acc_y = Filter_Mean(acc_y, y_list, 20);
-    // acc_z = Filter_Mean(acc_z, z_list, 20);
-    // Console_Printf("%f,%f,%f\r\n", acc_x, acc_y, acc_z);
 
     float yaw = Attitude_GetYaw();
     Console_Printf("%f\r\n", yaw);

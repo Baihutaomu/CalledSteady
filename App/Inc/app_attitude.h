@@ -3,7 +3,6 @@
 
 #include "main.h"
 
-void Attitude_Init(void);
 float Attitude_GetPitch(void);
 float Attitude_GetYaw(void);
 

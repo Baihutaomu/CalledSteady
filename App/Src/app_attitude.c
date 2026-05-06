@@ -28,8 +28,6 @@ void Attitude_Update(float dt)
 {
   static const float alpha = 0.001f;
 
-  // 更新MPU6050数据
-  MPU6050_Update();
   // 获取MPU6050原始数据
   float accel_x, accel_y, accel_z;
   float gyro_x, gyro_y, gyro_z;
