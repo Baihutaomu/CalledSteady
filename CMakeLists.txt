@@ -62,6 +62,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 #    Algo/Src/algo_pid.c
     App/Src/app.c
     App/Src/app_callback.c
+    App/Src/app_attitude.c
 )
 
 # Add include paths

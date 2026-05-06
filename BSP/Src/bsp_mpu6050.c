@@ -139,26 +139,21 @@ void MPU6050_Update(void)
 
 void MPU6050_GetAccel(float *x, float *y, float *z)
 {
-  *x = mpu6050_accel_x;
-  *y = mpu6050_accel_y;
-  *z = mpu6050_accel_z;
+  if(x) *x = mpu6050_accel_x;
+  if(y) *y = mpu6050_accel_y;
+  if(z) *z = mpu6050_accel_z;
 }
 
 void MPU6050_GetGyro(float *x, float *y, float *z)
 {
-  *x = mpu6050_gyro_raw_x + mpu6050_gyro_offset_x;
-  *y = mpu6050_gyro_raw_y + mpu6050_gyro_offset_y;
-  *z = mpu6050_gyro_raw_z + mpu6050_gyro_offset_z;
+  if(x) *x = mpu6050_gyro_raw_x + mpu6050_gyro_offset_x;
+  if(y) *y = mpu6050_gyro_raw_y + mpu6050_gyro_offset_y;
+  if(z) *z = mpu6050_gyro_raw_z + mpu6050_gyro_offset_z;
 }
 
 void MPU6050_GetGyroRaw(float *x, float *y, float *z)
 {
-  *x = mpu6050_gyro_raw_x;
-  *y = mpu6050_gyro_raw_y;
-  *z = mpu6050_gyro_raw_z;
-}
-
-void MPU6050_Test(void)
-{
-
+  if(x) *x = mpu6050_gyro_raw_x;
+  if(y) *y = mpu6050_gyro_raw_y;
+  if(z) *z = mpu6050_gyro_raw_z;
 }
