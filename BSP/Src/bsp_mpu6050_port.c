@@ -17,13 +17,13 @@ void MPU6050_Port_Write(uint8_t addr, uint8_t *data, uint32_t length)
     txData[i + 1] = data[i];
   }
   HAL_I2C_Master_Transmit(&hi2c1,
-    MPU6050_ADDR, txData, length + 1, 100);
+    MPU6050_ADDR, txData, length + 1, 10);
 }
 
 void MPU6050_Port_Read(uint8_t addr, uint8_t *data, uint32_t length)
 {
   HAL_I2C_Master_Transmit(&hi2c1,
-    MPU6050_ADDR, &addr, 1, 100);
+    MPU6050_ADDR, &addr, 1, 10);
   HAL_I2C_Master_Receive(&hi2c1,
-    MPU6050_ADDR, data, length, 100);
+    MPU6050_ADDR, data, length, 10);
 }

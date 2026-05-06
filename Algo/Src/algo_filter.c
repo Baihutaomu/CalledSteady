@@ -12,3 +12,8 @@ float Filter_Mean(float input, float *list, uint32_t size)
 
   return sum / (float)size;
 }
+
+float Filter_Complementary(float low_freq, float high_freq, float alpha)
+{
+  return alpha * low_freq + (1.0f - alpha) * high_freq;
+}

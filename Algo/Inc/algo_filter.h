@@ -4,5 +4,6 @@
 #include <stdint.h>
 
 float Filter_Mean(float input, float *list, uint32_t size);
+float Filter_Complementary(float low_freq, float high_freq, float alpha);
 
 #endif

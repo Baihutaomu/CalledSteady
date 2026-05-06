@@ -94,9 +94,17 @@ const float mpu6050_gyro_offset_x = 4.43444f;
 const float mpu6050_gyro_offset_y = 2.23848f;
 const float mpu6050_gyro_offset_z = -0.323702f;
 
-float mpu6050_accel_x;
-float mpu6050_accel_y;
-float mpu6050_accel_z;
+const float mpu6050_accel_offset_x = -0.119f;
+const float mpu6050_accel_offset_y = 0.0f;
+const float mpu6050_accel_offset_z = 0.142f;
+
+const float mpu6050_accel_scale_x = 0.9930487f;
+const float mpu6050_accel_scale_y = 1.0f;
+const float mpu6050_accel_scale_z = 0.9671180f;
+
+float mpu6050_accel_raw_x;
+float mpu6050_accel_raw_y;
+float mpu6050_accel_raw_z;
 float mpu6050_gyro_raw_x;
 float mpu6050_gyro_raw_y;
 float mpu6050_gyro_raw_z;
@@ -119,29 +127,18 @@ void MPU6050_Init(void)
   MPU6050_Port_Write(MPU6050_REG_ACCEL_CONFIG, &command, 1);
 }
 
-void MPU6050_Update(void)
-{
-  uint8_t rxData[14];
-  MPU6050_Port_Read(MPU6050_REG_ACCEL_XOUT_H, rxData, 14);
-  mpu6050_accel_x =
-    (float)(int16_t)(rxData[0] << 8 | rxData[1]) / 32767.0f * 2.0f;
-  mpu6050_accel_y =
-    (float)(int16_t)(rxData[2] << 8 | rxData[3]) / 32767.0f * 2.0f;
-  mpu6050_accel_z =
-    (float)(int16_t)(rxData[4] << 8 | rxData[5]) / 32767.0f * 2.0f;
-  mpu6050_gyro_raw_x =
-    (float)(int16_t)(rxData[8] << 8 | rxData[9]) / 32767.0f * 2000.0f;
-  mpu6050_gyro_raw_y =
-    (float)(int16_t)(rxData[10] << 8 | rxData[11]) / 32767.0f * 2000.0f;
-  mpu6050_gyro_raw_z =
-    (float)(int16_t)(rxData[12] << 8 | rxData[13]) / 32767.0f * 2000.0f;
-}
-
 void MPU6050_GetAccel(float *x, float *y, float *z)
 {
-  if(x) *x = mpu6050_accel_x;
-  if(y) *y = mpu6050_accel_y;
-  if(z) *z = mpu6050_accel_z;
+  if(x) *x = (mpu6050_accel_raw_x + mpu6050_accel_offset_x) * mpu6050_accel_scale_x;
+  if(y) *y = (mpu6050_accel_raw_y + mpu6050_accel_offset_y) * mpu6050_accel_scale_y;
+  if(z) *z = (mpu6050_accel_raw_z + mpu6050_accel_offset_z) * mpu6050_accel_scale_z;
+}
+
+void MPU6050_GetAccelRaw(float *x, float *y, float *z)
+{
+  if(x) *x = mpu6050_accel_raw_x;
+  if(y) *y = mpu6050_accel_raw_y;
+  if(z) *z = mpu6050_accel_raw_z;
 }
 
 void MPU6050_GetGyro(float *x, float *y, float *z)
@@ -156,4 +153,22 @@ void MPU6050_GetGyroRaw(float *x, float *y, float *z)
   if(x) *x = mpu6050_gyro_raw_x;
   if(y) *y = mpu6050_gyro_raw_y;
   if(z) *z = mpu6050_gyro_raw_z;
+}
+
+void MPU6050_Update(void)
+{
+  uint8_t rxData[14];
+  MPU6050_Port_Read(MPU6050_REG_ACCEL_XOUT_H, rxData, 14);
+  mpu6050_accel_raw_x =
+    (float)(int16_t)(rxData[0] << 8 | rxData[1]) / 32767.0f * 2.0f;
+  mpu6050_accel_raw_y =
+    (float)(int16_t)(rxData[2] << 8 | rxData[3]) / 32767.0f * 2.0f;
+  mpu6050_accel_raw_z =
+    (float)(int16_t)(rxData[4] << 8 | rxData[5]) / 32767.0f * 2.0f;
+  mpu6050_gyro_raw_x =
+    (float)(int16_t)(rxData[8] << 8 | rxData[9]) / 32767.0f * 2000.0f;
+  mpu6050_gyro_raw_y =
+    (float)(int16_t)(rxData[10] << 8 | rxData[11]) / 32767.0f * 2000.0f;
+  mpu6050_gyro_raw_z =
+    (float)(int16_t)(rxData[12] << 8 | rxData[13]) / 32767.0f * 2000.0f;
 }
