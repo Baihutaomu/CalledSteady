@@ -140,6 +140,18 @@ void DMH3510_Enable(void)
   CAN_TransmitData(DMH3510_TX_ID, CAN_ID_STD, txData, 8);
 }
 
+void DMH3510_Disable(void)
+{
+  uint8_t txData[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFD};
+  CAN_TransmitData(DMH3510_TX_ID, CAN_ID_STD, txData, 8);
+}
+
+void DMH3510_SetSpeed(float speed)
+{
+  uint8_t *txData = (uint8_t*)&speed;
+  CAN_TransmitData(0x200 + DMH3510_TX_ID, CAN_ID_STD, txData, 4);
+}
+
 uint8_t DMH3510_GetErr(void)
 {
   return dmh3510_err;

@@ -59,7 +59,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_mpu6050_port.c
     BSP/Src/bsp_timer.c
     Algo/Src/algo_filter.c
-#    Algo/Src/algo_pid.c
+    Algo/Src/algo_pid.c
     App/Src/app.c
     App/Src/app_callback.c
     App/Src/app_attitude.c

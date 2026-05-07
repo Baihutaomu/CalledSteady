@@ -16,6 +16,8 @@
 void DMH3510_Init(void);
 
 void DMH3510_Enable(void);
+void DMH3510_Disable(void);
+void DMH3510_SetSpeed(float speed);
 
 uint8_t DMH3510_GetErr(void);
 
