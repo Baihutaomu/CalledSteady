@@ -12,6 +12,7 @@
 #include "bsp_dmh3510.h"
 #include "bsp_mpu6050.h"
 #include "bsp_timer.h"
+#include "bsp_laser.h"
 #include "app_attitude.h"
 #include "algo_filter.h"
 #include "app_gimbal.h"
@@ -24,6 +25,7 @@ void App_Init(void)
   OLED_Init();
   // 初始化CAN
   CAN_Init();
+  HAL_Delay(1000);
   // 初始化云台大电机
   QD4310_Init();
   // 初始化云台小电机
@@ -35,6 +37,10 @@ void App_Init(void)
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
+  // 开启激光
+  Laser_On();
+  // Laser_Off();
+
   OLED_Printf(1, 1, "Hello Gimbal");
 }
 
@@ -44,10 +50,10 @@ void App_Process(void)
 
   }
   if(Key_Clicked(KEY_2)) {
-
+    Laser_Off();
   }
   if(Key_Clicked(KEY_3)) {
-
+    Laser_On();
   }
 
   OLED_Printf(2, 1, "pitch: %+06.1f", Attitude_GetPitch());

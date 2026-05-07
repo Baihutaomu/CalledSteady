@@ -5,7 +5,7 @@
 
 struct PID_t {
   float kp, ki, kd;
-  float error, last_error;
+  float error, last_actual;
   float error_integral;
   float output_max, output_min;
   float target, actual, output;

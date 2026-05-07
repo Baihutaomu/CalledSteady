@@ -20,9 +20,9 @@ void PID_Update(struct PID_t *pid)
   // 计算输出
   pid->output = pid->kp * pid->error +
                 pid->ki * pid->error_integral +
-                pid->kd * (pid->error - pid->last_error);
-  // 保存当次误差
-  pid->last_error = pid->error;
+                pid->kd * (pid->actual - pid->last_actual);
+  // 保存当次实际值
+  pid->last_actual = pid->actual;
   // 输出限幅
   if(pid->output > pid->output_max) {
     pid->output = pid->output_max;

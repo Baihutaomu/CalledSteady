@@ -29,6 +29,7 @@ void QD4310_SendCtrlMsg(uint8_t cmd, uint16_t value)
 void QD4310_Init(void)
 {
   QD4310_Enable();
+  HAL_Delay(100);
 }
 
 void QD4310_Nop(void)

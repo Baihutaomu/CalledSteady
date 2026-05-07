@@ -63,6 +63,8 @@ void Error_Handler(void);
 #define KEY2_GPIO_Port GPIOC
 #define KEY3_Pin GPIO_PIN_15
 #define KEY3_GPIO_Port GPIOC
+#define LASER_Pin GPIO_PIN_3
+#define LASER_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 
