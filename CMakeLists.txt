@@ -61,10 +61,12 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_laser.c
     Algo/Src/algo_filter.c
     Algo/Src/algo_pid.c
+    Algo/Src/algo_vector.c
     App/Src/app.c
     App/Src/app_callback.c
     App/Src/app_attitude.c
     App/Src/app_gimbal.c
+    App/Src/app_aim.c
 )
 
 # Add include paths
