@@ -12,10 +12,14 @@
 
 #define QD4310_ID 0x0
 
+const float qd4310_zeroOffset = 144.4f;
+
 uint8_t qd4310_state;
 float qd4310_current;
 float qd4310_speed;
 float qd4310_angle;
+
+uint8_t qd4310_received;
 
 void QD4310_SendCtrlMsg(uint8_t cmd, uint16_t value)
 {
@@ -28,8 +32,10 @@ void QD4310_SendCtrlMsg(uint8_t cmd, uint16_t value)
 
 void QD4310_Init(void)
 {
+  qd4310_received = 0;
   QD4310_Enable();
-  HAL_Delay(100);
+  while(!qd4310_received);
+
 }
 
 void QD4310_Nop(void)
@@ -111,7 +117,12 @@ void QD4310_ReceiveCallback(
       }
       qd4310_current = (float)(int16_t)(data[2] | (data[3] << 8)) / 32767.0f * 10.0f;
       qd4310_speed = (float)(int16_t)(data[4] | (data[5] << 8)) / 32767.0f * 1000.0f;
-      qd4310_angle = (float)(int16_t)(data[6] | (data[7] << 8)) / 65535.0f * 360.0f;
+      float oriAng = (float)(int16_t)(data[6] | (data[7] << 8)) / 65535.0f * 360.0f;
+      oriAng += qd4310_zeroOffset;
+      if(oriAng > 180.0f) oriAng -= 360.0f;
+      qd4310_angle = oriAng;
+
+      qd4310_received = 1;
     }
   }
 }

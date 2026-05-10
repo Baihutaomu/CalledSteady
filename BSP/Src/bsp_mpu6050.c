@@ -125,6 +125,10 @@ void MPU6050_Init(void)
   MPU6050_Port_Write(MPU6050_REG_GYRO_CONFIG, &command, 1);
   command = 0x00; // 加速度计：不启动自检；满量程±2g；不启动高通滤波器
   MPU6050_Port_Write(MPU6050_REG_ACCEL_CONFIG, &command, 1);
+
+  HAL_Delay(500);
+
+  MPU6050_Update();
 }
 
 void MPU6050_GetAccel(float *x, float *y, float *z)

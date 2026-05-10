@@ -16,6 +16,8 @@
 #include "app_attitude.h"
 #include "algo_filter.h"
 #include "app_gimbal.h"
+#include "app_coordinate.h"
+#include "app_aim.h"
 
 void App_Init(void)
 {
@@ -32,16 +34,22 @@ void App_Init(void)
   DMH3510_Init();
   // 初始化陀螺仪
   MPU6050_Init();
+  // 初始化姿态模块
+  Attitude_Init();
   // 初始化云台
   Gimbal_Init();
+  // 初始化坐标模块
+  Coordinate_Init();
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
   // 开启激光
-  Laser_On();
-  // Laser_Off();
+  // Laser_On();
 
+  OLED_Clear();
   OLED_Printf(1, 1, "Hello Gimbal");
+
+  Aim_SetTarget((Vector){-1.0f, 0.4f, 0.35f});
 }
 
 void App_Process(void)
@@ -56,24 +64,28 @@ void App_Process(void)
     Laser_On();
   }
 
-  OLED_Printf(2, 1, "pitch: %+06.1f", Attitude_GetPitch());
+  OLED_Printf(2, 1, "pit:   %+06.1f", Attitude_GetPitch());
   OLED_Printf(3, 1, "yaw:   %+06.1f", Attitude_GetYaw());
+  OLED_Printf(4, 1, "tar:   %+06.1f", QD4310_GetAngle());
 }
 
 void App_Tick(void)
 {
   Key_Tick();
 
+  // 更新陀螺仪数据和姿态
   MPU6050_Update();
   Attitude_Update(0.001f);
 
+  // 云台计算和瞄准
+  Aim_Tick();
   Gimbal_Tick();
 
   static uint32_t counter = 0;
   if(++counter >= 100) {
     counter = 0;
 
-    float yaw = Attitude_GetYaw();
-    Console_Printf("%f\r\n", yaw);
+    // float yaw = Attitude_GetYaw();
+    // Console_Printf("%f\r\n", yaw);
   }
 }

@@ -3,6 +3,8 @@
 #include "can.h"
 #include "bsp_qd4310.h"
 #include "bsp_dmh3510.h"
+#include "app_attitude.h"
+#include "app_coordinate.h"
 
 void CAN_Init(void)
 {
@@ -71,6 +73,8 @@ void CAN_ReceiveCallback(void)
     // 用到CAN的各个模块的数据接收函数
     QD4310_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
     DMH3510_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
+    Coordinate_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
+    Attitude_ReceiveCallback(id, rxHeader.IDE, rxData, rxHeader.DLC);
   } else {
     // 用到CAN的各个模块的遥控接收函数
   }

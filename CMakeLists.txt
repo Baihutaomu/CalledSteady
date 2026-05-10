@@ -67,6 +67,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     App/Src/app_attitude.c
     App/Src/app_gimbal.c
     App/Src/app_aim.c
+    App/Src/app_coordinate.c
 )
 
 # Add include paths
