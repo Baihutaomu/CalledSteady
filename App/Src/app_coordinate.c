@@ -33,7 +33,7 @@ void Coordinate_ReceiveCallback(
       }
       Vector car_speed = Vector_Div(Vector_Sub(car_pos, last_car_pos) ,10.0f);
       last_car_pos = car_pos;
-      Vector prePos = Vector_Add(car_pos, Vector_Mul(car_speed, 100.0f));
+      Vector prePos = Vector_Add(car_pos, Vector_Mul(car_speed, 120.0f));
       float rad = Attitude_GetCarYaw() * DtoR;
       coordinate = Vector_Add(prePos,
         Vector_Rotate_Z(coordinate_gimbalOffset, rad));
