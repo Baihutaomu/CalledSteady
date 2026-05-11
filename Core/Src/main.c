@@ -98,6 +98,7 @@ int main(void)
   MX_CAN2_Init();
   MX_I2C1_Init();
   MX_TIM6_Init();
+  MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
   App_Init();
   /* USER CODE END 2 */

@@ -5,7 +5,9 @@
 
 void Attitude_Init(void);
 float Attitude_GetPitch(void);
+float Attitude_GetPitchSpeed(void);
 float Attitude_GetYaw(void);
+float Attitude_GetYawSpeed(void);
 float Attitude_GetCarYaw(void);
 
 void Attitude_Update(float dt);

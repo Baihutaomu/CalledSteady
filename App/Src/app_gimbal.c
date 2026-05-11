@@ -7,20 +7,28 @@
 #include <math.h>
 
 struct PID_t gimbal_pid_pitch = {
-  .kp = 2.0f,
+  // .kp = 300.0f,
+  // .ki = 0.0f,
+  // .kd = 0.0f,
+  // .output_max = 600.0f,
+  // .output_min = -600.0f,
+  .kp = 1.0f,
   .ki = 0.0f,
   .kd = 0.0f,
-  .output_max = 10.0f,
-  .output_min = -10.0f,
+  .output_max = 20.0f,
+  .output_min = -20.0f,
 };
 
 struct PID_t gimbal_pid_yaw = {
-  .kp = 8.0f,
+  .kp = 160.0f,
   .ki = 0.0f,
-  .kd = 400.0f,
-  .output_max = 30.0f,
-  .output_min = -30.0f,
+  .kd = 0.0f,
+  .output_max = 600.0f,
+  .output_min = -600.0f,
 };
+
+float gimbal_pitch_speed;
+float gimbal_yaw_speed;
 
 void Gimbal_Init(void)
 {
@@ -28,13 +36,33 @@ void Gimbal_Init(void)
   gimbal_pid_yaw.target = Attitude_GetYaw();
 }
 
-void Gimbal_SetPitch(float pitch)
+void Gimbal_SetPitch(float pitch, float dt)
 {
+  static float last_pitch;
+
   gimbal_pid_pitch.target = pitch;
+
+  // 计算目标角速度
+  if(dt != 0.0f) {
+    float delta_angle = pitch - last_pitch;
+    while(delta_angle > 180.0f) {
+      delta_angle -= 360.0f;
+    }
+    while(delta_angle < -180.0f) {
+      delta_angle += 360.0f;
+    }
+    gimbal_pitch_speed = delta_angle / dt;
+  } else {
+    gimbal_pitch_speed = 0.0f;
+  }
+  last_pitch = pitch;
 }
 
-void Gimbal_SetYaw(float yaw)
+void Gimbal_SetYaw(float yaw, float dt)
 {
+  static float last_yaw;
+
+  // 计算目标角度
   while(yaw > 180.0f) {
     yaw -= 360.0f;
   }
@@ -42,6 +70,21 @@ void Gimbal_SetYaw(float yaw)
     yaw += 360.0f;
   }
   gimbal_pid_yaw.target = yaw;
+
+  // 计算目标角速度
+  if(dt != 0.0f) {
+    float delta_angle = yaw - last_yaw;
+    while(delta_angle > 180.0f) {
+      delta_angle -= 360.0f;
+    }
+    while(delta_angle < -180.0f) {
+      delta_angle += 360.0f;
+    }
+    gimbal_yaw_speed = delta_angle / dt;
+  } else {
+    gimbal_yaw_speed = 0.0f;
+  }
+  last_yaw = yaw;
 }
 
 float Gimbal_GetPitch(void)
@@ -78,11 +121,20 @@ void Gimbal_Tick(void)
       }
     }
     PID_Update(&gimbal_pid_yaw);
-    QD4310_SetSpeed(gimbal_pid_yaw.output);
+    // 计算前馈角速度
+    float yaw_speed = (Attitude_GetYawSpeed() - gimbal_yaw_speed) / 6.0f;
+    // 设置偏航电机速度
+    QD4310_SetSpeed(gimbal_pid_yaw.output - yaw_speed * 20.0f);
+    // QD4310_SetSpeed(-yaw_speed * 20);
 
     // 俯仰角pid
     gimbal_pid_pitch.actual = Attitude_GetPitch();
     PID_Update(&gimbal_pid_pitch);
-    DMH3510_SetSpeed(-gimbal_pid_pitch.output);
+    // 计算前馈角速度
+    float pitch_speed = (Attitude_GetPitchSpeed() - gimbal_pitch_speed) / 6.0f;
+    // 设置俯仰电机速度
+    DMH3510_SetSpeed(-(gimbal_pid_pitch.output));
+    // DMH3510_SetSpeed(-(gimbal_pid_pitch.output - pitch_speed * 40.0f));
+    // DMH3510_SetSpeed(pitch_speed * 20);
   }
 }

@@ -40,8 +40,6 @@ void App_Init(void)
   Gimbal_Init();
   // 初始化坐标模块
   Coordinate_Init();
-  // 开启主Tick
-  HAL_TIM_Base_Start_IT(&htim7);
 
   // 开启激光
   // Laser_On();
@@ -50,6 +48,10 @@ void App_Init(void)
   OLED_Printf(1, 1, "Hello Gimbal");
 
   Aim_SetTarget((Vector){-1.0f, 0.4f, 0.35f});
+  // Gimbal_SetYaw(-90.0f, 0.0f);
+
+  // 开启主Tick
+  HAL_TIM_Base_Start_IT(&htim7);
 }
 
 void App_Process(void)
@@ -65,8 +67,8 @@ void App_Process(void)
   }
 
   OLED_Printf(2, 1, "pit:   %+06.1f", Attitude_GetPitch());
-  OLED_Printf(3, 1, "yaw:   %+06.1f", Attitude_GetYaw());
-  OLED_Printf(4, 1, "tar:   %+06.1f", QD4310_GetAngle());
+  OLED_Printf(3, 1, "yawV:  %+06.1f", Attitude_GetYawSpeed());
+  OLED_Printf(4, 1, "pitV:  %+06.1f", Attitude_GetPitchSpeed());
 }
 
 void App_Tick(void)
@@ -77,8 +79,19 @@ void App_Tick(void)
   MPU6050_Update();
   Attitude_Update(0.001f);
 
+  static float target_angle = -90.0f;
+  static float sign = 1.0f;
+
   // 云台计算和瞄准
   Aim_Tick();
+  // Gimbal_SetYaw(target_angle, 0.001f);
+  // target_angle += sign * 0.01f;
+  // if(target_angle > -60.0f) {
+  //   sign = -1.0f;
+  // }
+  // if(target_angle < -120.0f) {
+  //   sign = 1.0f;
+  // }
   Gimbal_Tick();
 
   static uint32_t counter = 0;

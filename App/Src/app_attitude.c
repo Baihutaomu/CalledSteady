@@ -8,7 +8,9 @@
 #define DtoR 0.01745329f
 
 float attitude_pitch;
+float attitude_pitchSpeed;
 float attitude_yaw;
+float attitude_yawSpeed;
 
 float attitude_PreCarYaw;
 
@@ -28,9 +30,19 @@ float Attitude_GetPitch(void)
   return attitude_pitch;
 }
 
+float Attitude_GetPitchSpeed(void)
+{
+  return attitude_pitchSpeed;
+}
+
 float Attitude_GetYaw(void)
 {
   return attitude_yaw;
+}
+
+float Attitude_GetYawSpeed(void)
+{
+  return attitude_yawSpeed;
 }
 
 float Attitude_GetCarYaw(void)
@@ -51,20 +63,23 @@ void Attitude_Update(float dt)
   // 计算俯仰角
   // 分别计算加速度计和陀螺仪解算出的俯仰角
   float accel_pitch = atan2f(-accel_x, accel_z) / DtoR;
-  float gyro_pitch = attitude_pitch + gyro_y * dt;
+  attitude_pitchSpeed = gyro_y;
+  float gyro_pitch = attitude_pitch + attitude_pitchSpeed * dt;
   // 互补滤波融合数据
   attitude_pitch = Filter_Complementary(accel_pitch, gyro_pitch, alpha);
 
   // 计算偏航角
   // 计算加速度计解算出的偏航角
-  float gyro_yaw = attitude_yaw + gyro_z * dt / cosf(attitude_pitch * DtoR);
+  attitude_yawSpeed = gyro_z / cosf(attitude_pitch * DtoR);
+  float gyro_yaw = attitude_yaw + attitude_yawSpeed * dt;
   // 计算来自小车的参考偏航角
   float refYaw = attitude_PreCarYaw + QD4310_GetAngle();
   // 互补滤波融合数据
   float error = refYaw - gyro_yaw;
   if(error > 180.0f) error -= 360.0f;
   if(error < -180.0f) error += 360.0f;
-  attitude_yaw = gyro_yaw + alpha * error;
+  // attitude_yaw = gyro_yaw + alpha * error;
+  attitude_yaw = gyro_yaw;
   if(attitude_yaw > 180.0f) attitude_yaw -= 360.0f;
   if(attitude_yaw < -180.0f) attitude_yaw += 360.0f;
 }
@@ -91,7 +106,7 @@ void Attitude_ReceiveCallback(
       }
       float carYaw_speed = (carYaw - last_carYaw) / 10.0f;
       last_carYaw = carYaw;
-      float perYaw = carYaw + carYaw_speed * 100.0f;
+      float perYaw = carYaw + carYaw_speed * 80.0f;
       while(perYaw > 180.0f) {
         perYaw -= 360.0f;
       }

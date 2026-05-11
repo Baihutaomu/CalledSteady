@@ -17,7 +17,10 @@ void Aim_SetTarget(Vector target)
 void Aim_Tick(void)
 {
   static uint32_t counter = 0;
-  if(++counter >= 1) {
+  static const uint32_t dt_ms = 1;
+  static const float dt_s = (float)dt_ms / 1000.0f;
+
+  if(++counter >= dt_ms) {
     counter = 0;
 
     if(aim) {
@@ -30,8 +33,8 @@ void Aim_Tick(void)
       float target_pitch = Vector_Pitch(dir) / DtoR;
 
       // 设定角度
-      Gimbal_SetYaw(target_yaw);
-      Gimbal_SetPitch(target_pitch);
+      Gimbal_SetYaw(target_yaw, dt_s);
+      Gimbal_SetPitch(target_pitch, dt_s);
     }
   }
 }

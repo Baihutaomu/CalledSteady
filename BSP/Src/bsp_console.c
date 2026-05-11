@@ -5,6 +5,8 @@
 #include <stdarg.h>
 #include <string.h>
 #include "bsp_qd4310.h"
+#include "algo_vector.h"
+#include "app_coordinate.h"
 
 uint8_t console_receiveData[128];
 uint8_t console_received;
@@ -71,6 +73,12 @@ uint8_t Console_Received(void)
     ret = 1;
   }
   return ret;
+}
+
+void Console_SendDebugData(void)
+{
+  Vector pos = Coordinate_Get();
+  Console_Printf("pos:%f:%f:%f\r\n", pos.x, pos.y, pos.z);
 }
 
 void Console_ReceiveCallback(uint8_t *data, uint32_t length)

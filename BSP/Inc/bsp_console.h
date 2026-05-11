@@ -9,6 +9,8 @@ void Console_Printf(const char *format, ...);
 uint8_t *Console_GetReceiveData(void);
 uint8_t Console_Received(void);
 
+void Console_SendDebugData(void);
+
 void Console_ReceiveCallback(uint8_t *data, uint32_t length);
 
 #endif
