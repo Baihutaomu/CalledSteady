@@ -18,6 +18,8 @@
 #include "app_gimbal.h"
 #include "app_coordinate.h"
 #include "app_aim.h"
+#include "bsp_camera.h"
+#include "arm_math.h"
 
 void App_Init(void)
 {
@@ -41,14 +43,23 @@ void App_Init(void)
   // 初始化坐标模块
   Coordinate_Init();
 
+  OLED_Clear();
+  OLED_Printf(1, 1, "Hello Delay");
+
+  HAL_Delay(2000);
+
+  // 初始化摄像机接口
+  Camera_Init();
+
   // 开启激光
   // Laser_On();
 
   OLED_Clear();
-  OLED_Printf(1, 1, "Hello Gimbal");
+  // OLED_Printf(1, 1, "Hello Camera");
 
-  Aim_SetTarget((Vector){-1.0f, 0.4f, 0.35f});
-  // Gimbal_SetYaw(-90.0f, 0.0f);
+  // Gimbal_SetYaw(90.0f, 0.0f);
+
+  
 
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
@@ -56,8 +67,11 @@ void App_Init(void)
 
 void App_Process(void)
 {
-  if(Key_Clicked(KEY_1)) {
+  static int16_t laser_x = 119;
+  static int16_t laser_y = 128;
 
+  if(Key_Clicked(KEY_1)) {
+    Aim_SetTarget((Vector){-1.0f, 0.4f, 0.35f});
   }
   if(Key_Clicked(KEY_2)) {
     Laser_Off();
@@ -66,9 +80,19 @@ void App_Process(void)
     Laser_On();
   }
 
-  OLED_Printf(2, 1, "pit:   %+06.1f", Attitude_GetPitch());
-  OLED_Printf(3, 1, "yawV:  %+06.1f", Attitude_GetYawSpeed());
-  OLED_Printf(4, 1, "pitV:  %+06.1f", Attitude_GetPitchSpeed());
+  Camera_SetLaserPosition(laser_x, laser_y);
+
+  // OLED_Printf(2, 1, "pit:   %+06.1f", Attitude_GetPitch());
+  // OLED_Printf(3, 1, "yawV:  %+06.1f", Attitude_GetYawSpeed());
+  // OLED_Printf(4, 1, "pitV:  %+06.1f", Attitude_GetPitchSpeed());
+
+  int16_t x, y;
+  Camera_GetError(&x, &y);
+  uint16_t h = Camera_GetFrameHead();
+  OLED_Printf(1, 1, "cnt:%d", Camera_GetFrameCount());
+  OLED_Printf(2, 1, "h:0x%X", h);
+  OLED_Printf(3, 1, "l:%d      ", Camera_GetFrameLength());
+  OLED_Printf(4, 1, "x:%+04d, y:%+04d", x, y);
 }
 
 void App_Tick(void)
@@ -79,19 +103,8 @@ void App_Tick(void)
   MPU6050_Update();
   Attitude_Update(0.001f);
 
-  static float target_angle = -90.0f;
-  static float sign = 1.0f;
-
   // 云台计算和瞄准
   Aim_Tick();
-  // Gimbal_SetYaw(target_angle, 0.001f);
-  // target_angle += sign * 0.01f;
-  // if(target_angle > -60.0f) {
-  //   sign = -1.0f;
-  // }
-  // if(target_angle < -120.0f) {
-  //   sign = 1.0f;
-  // }
   Gimbal_Tick();
 
   static uint32_t counter = 0;

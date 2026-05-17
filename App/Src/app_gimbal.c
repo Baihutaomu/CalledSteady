@@ -4,10 +4,11 @@
 #include "bsp_dmh3510.h"
 #include "app_attitude.h"
 #include "algo_pid.h"
+#include "algo_filter.h"
 #include <math.h>
 
 struct PID_t gimbal_pid_pitch = {
-  // .kp = 300.0f,
+  // .kp = 40.0f,
   // .ki = 0.0f,
   // .kd = 0.0f,
   // .output_max = 600.0f,
@@ -40,6 +41,13 @@ void Gimbal_SetPitch(float pitch, float dt)
 {
   static float last_pitch;
 
+  // 角度限幅至±60°
+  if(pitch > 60.0f) {
+    pitch = 60.0f;
+  }
+  if(pitch < -60.0f) {
+    pitch = -60.0f;
+  }
   gimbal_pid_pitch.target = pitch;
 
   // 计算目标角速度
@@ -87,22 +95,22 @@ void Gimbal_SetYaw(float yaw, float dt)
   last_yaw = yaw;
 }
 
-float Gimbal_GetPitch(void)
+float Gimbal_GetTargetPitch(void)
 {
   return gimbal_pid_pitch.target;
 }
 
-float Gimbal_GetYaw(void)
+float Gimbal_GetTargetYaw(void)
 {
   return gimbal_pid_yaw.target;
 }
 
 void Gimbal_Tick(void)
 {
-  static uint32_t counter;
+  static uint32_t counter_pitch = 0, counter_yaw = 0;
 
-  if(++counter >= 1) {
-    counter = 0;
+  if(++counter_yaw >= 1) {
+    counter_yaw = 0;
 
     // 偏航角pid
     gimbal_pid_yaw.actual = Attitude_GetYaw();
@@ -126,7 +134,9 @@ void Gimbal_Tick(void)
     // 设置偏航电机速度
     QD4310_SetSpeed(gimbal_pid_yaw.output - yaw_speed * 20.0f);
     // QD4310_SetSpeed(-yaw_speed * 20);
+  }
 
+  if(++counter_pitch >= 10) {
     // 俯仰角pid
     gimbal_pid_pitch.actual = Attitude_GetPitch();
     PID_Update(&gimbal_pid_pitch);
@@ -134,6 +144,7 @@ void Gimbal_Tick(void)
     float pitch_speed = (Attitude_GetPitchSpeed() - gimbal_pitch_speed) / 6.0f;
     // 设置俯仰电机速度
     DMH3510_SetSpeed(-(gimbal_pid_pitch.output));
+    // float pitch_ctrl = 0;
     // DMH3510_SetSpeed(-(gimbal_pid_pitch.output - pitch_speed * 40.0f));
     // DMH3510_SetSpeed(pitch_speed * 20);
   }

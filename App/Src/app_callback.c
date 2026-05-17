@@ -1,6 +1,7 @@
 #include "main.h"
 #include "app.h"
 #include "bsp_console_port.h"
+#include "bsp_camera_port.h"
 #include "bsp_can.h"
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
@@ -12,8 +13,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-  if(huart->Instance == UART5) {
+  if(huart->Instance == USART3) {
     Console_Port_ReceiveCallback(Size);
+  }
+  if(huart->Instance == UART5) {
+    Camera_Port_ReceiveCallback(Size);
   }
 }
 

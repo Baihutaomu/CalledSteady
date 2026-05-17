@@ -1,5 +1,10 @@
 #include "algo_filter.h"
 
+float Filter_LowPass(float input, float last_value, float alpha)
+{
+  return last_value + alpha * (input - last_value);
+}
+
 float Filter_Mean(float input, float *list, uint32_t size)
 {
   float sum = 0.0f;

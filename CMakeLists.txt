@@ -40,6 +40,7 @@ add_subdirectory(cmake/stm32cubemx)
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
+    Middlewares/ST/ARM/DSP/Lib
 )
 
 # Add sources to executable
@@ -59,6 +60,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_mpu6050_port.c
     BSP/Src/bsp_timer.c
     BSP/Src/bsp_laser.c
+    BSP/Src/bsp_camera.c
+    BSP/Src/bsp_camera_port.c
     Algo/Src/algo_filter.c
     Algo/Src/algo_pid.c
     Algo/Src/algo_vector.c
@@ -76,11 +79,13 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Inc
     Algo/Inc
     App/Inc
+    Middlewares/ST/ARM/DSP/Inc
 )
 
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
+    ARM_MATH_CM4
 )
 
 # Remove wrong libob.a library dependency when using cpp files
@@ -91,6 +96,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
 
     # Add user defined libraries
+    ${CMAKE_SOURCE_DIR}/Middlewares/ST/ARM/DSP/Lib/libarm_cortexM4lf_math.a
 )
 
 target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u_printf_float)
