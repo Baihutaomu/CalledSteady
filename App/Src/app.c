@@ -19,7 +19,7 @@
 #include "app_coordinate.h"
 #include "app_aim.h"
 #include "bsp_camera.h"
-#include "arm_math.h"
+#include "app_oracle.h"
 
 void App_Init(void)
 {
@@ -55,11 +55,11 @@ void App_Init(void)
   // Laser_On();
 
   OLED_Clear();
-  // OLED_Printf(1, 1, "Hello Camera");
+  OLED_Printf(1, 1, "Hello Matrix");
 
   // Gimbal_SetYaw(90.0f, 0.0f);
 
-  
+  Oracle_Init();
 
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
@@ -86,13 +86,15 @@ void App_Process(void)
   // OLED_Printf(3, 1, "yawV:  %+06.1f", Attitude_GetYawSpeed());
   // OLED_Printf(4, 1, "pitV:  %+06.1f", Attitude_GetPitchSpeed());
 
-  int16_t x, y;
-  Camera_GetError(&x, &y);
-  uint16_t h = Camera_GetFrameHead();
-  OLED_Printf(1, 1, "cnt:%d", Camera_GetFrameCount());
-  OLED_Printf(2, 1, "h:0x%X", h);
-  OLED_Printf(3, 1, "l:%d      ", Camera_GetFrameLength());
-  OLED_Printf(4, 1, "x:%+04d, y:%+04d", x, y);
+  // int16_t x, y;
+  // Camera_GetError(&x, &y);
+  // uint16_t h = Camera_GetFrameHead();
+  // OLED_Printf(1, 1, "cnt:%d", Camera_GetFrameCount());
+  // OLED_Printf(2, 1, "h:0x%X", h);
+  // OLED_Printf(3, 1, "l:%d      ", Camera_GetFrameLength());
+  // OLED_Printf(4, 1, "x:%+04d, y:%+04d", x, y);
+
+  Oracle_Process();
 }
 
 void App_Tick(void)
@@ -103,9 +105,12 @@ void App_Tick(void)
   MPU6050_Update();
   Attitude_Update(0.001f);
 
+  // 定时开启目标轨迹拟合
+  Oracle_Tick();
+
   // 云台计算和瞄准
   Aim_Tick();
-  Gimbal_Tick();
+  // Gimbal_Tick();
 
   static uint32_t counter = 0;
   if(++counter >= 100) {
