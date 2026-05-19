@@ -7,6 +7,10 @@
 
 #define DtoR 0.01745329f
 
+#define AIM_LASER_X 125.0f
+#define AIM_LASER_Y_140 127.0f
+#define AIM_LASER_Y_80 121.0f
+
 struct PID_t aim_pid_x = {
   .kp = 0.001f,
   .ki = 0.0f,
@@ -28,21 +32,53 @@ float aim_pid_target_yaw = 0.0f;
 
 uint8_t aim;
 Vector aim_target;
+uint8_t aim_mode;
 
 void Aim_SetTarget(Vector target)
 {
   aim_target = target;
-  // 计算瞄准方向
-  Vector cur = Coordinate_Get();
-  Vector dir = Vector_Sub(aim_target, cur);
-  // 计算瞄准角度
-  float point_target_yaw = Vector_Yaw(dir) / DtoR;
-  float point_target_pitch = Vector_Pitch(dir) / DtoR;
-  // 设定角度
-  Gimbal_SetYaw(point_target_yaw, 0.0f);
-  Gimbal_SetPitch(point_target_pitch, 0.0f);
 
-  aim = 1;
+  if(!aim) {
+    if(aim_mode != 0) {
+      // 计算瞄准方向
+      Vector cur = Coordinate_Get();
+      Vector dir = Vector_Sub(aim_target, cur);
+      // 计算瞄准角度
+      float point_target_yaw = Vector_Yaw(dir) / DtoR;
+      float point_target_pitch = Vector_Pitch(dir) / DtoR;
+      // 设定角度
+      Gimbal_SetYaw(point_target_yaw, 0.0f);
+      Gimbal_SetPitch(point_target_pitch, 0.0f);
+    } else {
+      aim_pid_target_yaw = Gimbal_GetTargetYaw();
+      aim_pid_target_pitch = Gimbal_GetTargetPitch();
+    }
+    aim = 1;
+  }
+}
+
+void Aim_SetMode(uint8_t mode)
+{
+  aim_mode = mode;
+}
+
+// static float laser_x = AIM_LASER_X;
+// static float laser_y = AIM_LASER_Y_140;
+
+float Aim_GetLaserX(void)
+{
+  return AIM_LASER_X;
+  // return laser_x;
+}
+
+float Aim_GetLaserY(void)
+{
+  if(aim_mode == 1 || aim_mode == 2) {
+    return AIM_LASER_Y_140;
+  }
+  Vector pos = Coordinate_Get();
+  return AIM_LASER_Y_80 + (AIM_LASER_Y_140 - AIM_LASER_Y_80) / 0.6f * (pos.x + 0.2f);
+  // return laser_y;
 }
 
 void Aim_Tick(void)
@@ -64,20 +100,23 @@ void Aim_Tick(void)
       float point_target_pitch = Vector_Pitch(dir) / DtoR;
 
       // 摄像头误差修正角度
-      int16_t ex, ey;
-      Camera_GetError(&ex, &ey);
-      aim_pid_x.actual = (float)ex;
-      aim_pid_y.actual = (float)ey;
+      int16_t tx, ty;
+      Camera_GetTarPos(&tx, &ty);
+      aim_pid_x.actual = (float)tx - Aim_GetLaserX();
+      aim_pid_y.actual = (float)ty - Aim_GetLaserY();
       PID_Update(&aim_pid_x);
       PID_Update(&aim_pid_y);
       aim_pid_target_yaw += aim_pid_x.output;
       aim_pid_target_pitch += aim_pid_y.output;
 
       // 设定角度
-      Gimbal_SetYaw(point_target_yaw + aim_pid_target_yaw, dt_s);
-      Gimbal_SetPitch(point_target_pitch + aim_pid_target_pitch, dt_s);
-      // Gimbal_SetYaw(aim_pid_target_yaw, dt_s);
-      // Gimbal_SetPitch(aim_pid_target_pitch, dt_s);
+      if(aim_mode != 0) {
+        Gimbal_SetYaw(point_target_yaw + aim_pid_target_yaw, dt_s);
+        Gimbal_SetPitch(point_target_pitch + aim_pid_target_pitch, dt_s);
+      } else {
+        Gimbal_SetYaw(aim_pid_target_yaw, dt_s);
+        Gimbal_SetPitch(aim_pid_target_pitch, dt_s);
+      }
     }
   }
 }

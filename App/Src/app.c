@@ -29,49 +29,70 @@ void App_Init(void)
   OLED_Init();
   // 初始化CAN
   CAN_Init();
+
+  // 等待电源稳定后初始化电机和陀螺仪
+  OLED_Printf(1, 1, "Motor init...");
   HAL_Delay(1000);
   // 初始化云台大电机
   QD4310_Init();
   // 初始化云台小电机
   DMH3510_Init();
+  OLED_Clear();
   // 初始化陀螺仪
+  OLED_Printf(1, 1, "MPU init...");
   MPU6050_Init();
   // 初始化姿态模块
   Attitude_Init();
-  // 初始化云台
-  Gimbal_Init();
-  // 初始化坐标模块
-  Coordinate_Init();
-
   OLED_Clear();
-  OLED_Printf(1, 1, "Hello Delay");
-
-  HAL_Delay(2000);
 
   // 初始化摄像机接口
+  OLED_Printf(1, 1, "Camera init...");
+  HAL_Delay(2000);
   Camera_Init();
-
-  // 开启激光
-  // Laser_On();
-
   OLED_Clear();
-  OLED_Printf(1, 1, "Hello Matrix");
-
-  // Gimbal_SetYaw(90.0f, 0.0f);
-
-  Oracle_Init();
 
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
+
+  // 选择模式
+  uint8_t mode = 0;
+  while(1) {
+    if(Key_Clicked(KEY_1)) {
+      if(mode < 4) {
+        ++mode;
+      }
+      // Laser_On();
+    }
+    if(Key_Clicked(KEY_2)) {
+      if(mode > 0) {
+        --mode;
+      }
+      // Laser_Off();
+    }
+    if(Key_Clicked(KEY_3)) {
+      // 开启云台姿态闭环控制
+      OLED_Printf(2, 1, "Gimbal start");
+      Gimbal_Init();
+      HAL_Delay(10000);
+      // 设置模式给Aim
+      OLED_Printf(3, 1, "Aim start");
+      Aim_SetMode(mode);
+      HAL_Delay(1000);
+      // 开启目标拟合
+      OLED_Printf(4, 1, "Oracle start");
+      Oracle_Start(mode);
+      // 一段时间后开启激光
+      Laser_DelayOn(1000);
+      break;
+    }
+    OLED_Printf(1, 1, "Mode: %d", mode);
+  }
 }
 
 void App_Process(void)
 {
-  static int16_t laser_x = 119;
-  static int16_t laser_y = 128;
-
   if(Key_Clicked(KEY_1)) {
-    Aim_SetTarget((Vector){-1.0f, 0.4f, 0.35f});
+
   }
   if(Key_Clicked(KEY_2)) {
     Laser_Off();
@@ -80,26 +101,13 @@ void App_Process(void)
     Laser_On();
   }
 
-  Camera_SetLaserPosition(laser_x, laser_y);
-
-  // OLED_Printf(2, 1, "pit:   %+06.1f", Attitude_GetPitch());
-  // OLED_Printf(3, 1, "yawV:  %+06.1f", Attitude_GetYawSpeed());
-  // OLED_Printf(4, 1, "pitV:  %+06.1f", Attitude_GetPitchSpeed());
-
-  // int16_t x, y;
-  // Camera_GetError(&x, &y);
-  // uint16_t h = Camera_GetFrameHead();
-  // OLED_Printf(1, 1, "cnt:%d", Camera_GetFrameCount());
-  // OLED_Printf(2, 1, "h:0x%X", h);
-  // OLED_Printf(3, 1, "l:%d      ", Camera_GetFrameLength());
-  // OLED_Printf(4, 1, "x:%+04d, y:%+04d", x, y);
-
   Oracle_Process();
 }
 
 void App_Tick(void)
 {
   Key_Tick();
+  Laser_Tick();
 
   // 更新陀螺仪数据和姿态
   MPU6050_Update();
@@ -110,13 +118,5 @@ void App_Tick(void)
 
   // 云台计算和瞄准
   Aim_Tick();
-  // Gimbal_Tick();
-
-  static uint32_t counter = 0;
-  if(++counter >= 100) {
-    counter = 0;
-
-    // float yaw = Attitude_GetYaw();
-    // Console_Printf("%f\r\n", yaw);
-  }
+  Gimbal_Tick();
 }

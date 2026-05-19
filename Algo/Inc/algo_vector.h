@@ -15,6 +15,7 @@ Vector Vector_Mul(Vector a, float k);
 Vector Vector_Div(Vector a, float k);
 float Vector_Dot(Vector a, Vector b);
 Vector Vector_Cross(Vector a, Vector b);
+
 Vector Vector_Rotate_Z(Vector a, float rad);
 
 float Vector_Yaw(Vector a);

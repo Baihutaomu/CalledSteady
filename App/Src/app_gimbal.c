@@ -31,10 +31,14 @@ struct PID_t gimbal_pid_yaw = {
 float gimbal_pitch_speed;
 float gimbal_yaw_speed;
 
+uint8_t gimbal_run = 0;
+
 void Gimbal_Init(void)
 {
   gimbal_pid_pitch.target = Attitude_GetPitch();
   gimbal_pid_yaw.target = Attitude_GetYaw();
+
+  gimbal_run = 1;
 }
 
 void Gimbal_SetPitch(float pitch, float dt)
@@ -112,40 +116,46 @@ void Gimbal_Tick(void)
   if(++counter_yaw >= 1) {
     counter_yaw = 0;
 
-    // 偏航角pid
-    gimbal_pid_yaw.actual = Attitude_GetYaw();
-    if(fabsf(gimbal_pid_yaw.actual - gimbal_pid_yaw.target) > 180.0f) {
-      if(gimbal_pid_yaw.actual > gimbal_pid_yaw.target) {
-        gimbal_pid_yaw.actual -= 360.0f;
-      } else {
-        gimbal_pid_yaw.actual += 360.0f;
+    if(gimbal_run) {
+      // 偏航角pid
+      gimbal_pid_yaw.actual = Attitude_GetYaw();
+      if(fabsf(gimbal_pid_yaw.actual - gimbal_pid_yaw.target) > 180.0f) {
+        if(gimbal_pid_yaw.actual > gimbal_pid_yaw.target) {
+          gimbal_pid_yaw.actual -= 360.0f;
+        } else {
+          gimbal_pid_yaw.actual += 360.0f;
+        }
       }
-    }
-    if(fabsf(gimbal_pid_yaw.last_actual - gimbal_pid_yaw.actual) > 180.0f) {
-      if(gimbal_pid_yaw.last_actual > gimbal_pid_yaw.actual) {
-        gimbal_pid_yaw.last_actual -= 360.0f;
-      } else {
-        gimbal_pid_yaw.last_actual += 360.0f;
+      if(fabsf(gimbal_pid_yaw.last_actual - gimbal_pid_yaw.actual) > 180.0f) {
+        if(gimbal_pid_yaw.last_actual > gimbal_pid_yaw.actual) {
+          gimbal_pid_yaw.last_actual -= 360.0f;
+        } else {
+          gimbal_pid_yaw.last_actual += 360.0f;
+        }
       }
+      PID_Update(&gimbal_pid_yaw);
+      // 计算前馈角速度
+      float yaw_speed = (Attitude_GetYawSpeed() - gimbal_yaw_speed) / 6.0f;
+      // 设置偏航电机速度
+      QD4310_SetSpeed(gimbal_pid_yaw.output - yaw_speed * 20.0f);
+      // QD4310_SetSpeed(-yaw_speed * 20);
     }
-    PID_Update(&gimbal_pid_yaw);
-    // 计算前馈角速度
-    float yaw_speed = (Attitude_GetYawSpeed() - gimbal_yaw_speed) / 6.0f;
-    // 设置偏航电机速度
-    QD4310_SetSpeed(gimbal_pid_yaw.output - yaw_speed * 20.0f);
-    // QD4310_SetSpeed(-yaw_speed * 20);
   }
 
-  if(++counter_pitch >= 10) {
-    // 俯仰角pid
-    gimbal_pid_pitch.actual = Attitude_GetPitch();
-    PID_Update(&gimbal_pid_pitch);
-    // 计算前馈角速度
-    float pitch_speed = (Attitude_GetPitchSpeed() - gimbal_pitch_speed) / 6.0f;
-    // 设置俯仰电机速度
-    DMH3510_SetSpeed(-(gimbal_pid_pitch.output));
-    // float pitch_ctrl = 0;
-    // DMH3510_SetSpeed(-(gimbal_pid_pitch.output - pitch_speed * 40.0f));
-    // DMH3510_SetSpeed(pitch_speed * 20);
+  if(++counter_pitch >= 1) {
+    counter_pitch = 0;
+
+    if(gimbal_run) {
+      // 俯仰角pid
+      gimbal_pid_pitch.actual = Attitude_GetPitch();
+      PID_Update(&gimbal_pid_pitch);
+      // 计算前馈角速度
+      float pitch_speed = (Attitude_GetPitchSpeed() - gimbal_pitch_speed) / 6.0f;
+      // 设置俯仰电机速度
+      DMH3510_SetSpeed(-(gimbal_pid_pitch.output));
+      // float pitch_ctrl = 0;
+      // DMH3510_SetSpeed(-(gimbal_pid_pitch.output - pitch_speed * 40.0f));
+      // DMH3510_SetSpeed(pitch_speed * 20);
+    }
   }
 }

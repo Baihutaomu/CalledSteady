@@ -5,6 +5,9 @@
 #include "algo_vector.h"
 
 void Aim_SetTarget(Vector target);
+void Aim_SetMode(uint8_t mode);
+float Aim_GetLaserX(void);
+float Aim_GetLaserY(void);
 
 void Aim_Tick(void);
 

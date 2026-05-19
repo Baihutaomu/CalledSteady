@@ -3,7 +3,7 @@
 
 #include "main.h"
 
-void Oracle_Init(void);
+void Oracle_Start(uint8_t mode);
 
 void Oracle_Process(void);
 void Oracle_Tick(void);

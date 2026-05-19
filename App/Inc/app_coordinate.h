@@ -4,7 +4,6 @@
 #include "main.h"
 #include "algo_vector.h"
 
-void Coordinate_Init(void);
 Vector Coordinate_Get(void);
 
 void Coordinate_ReceiveCallback(

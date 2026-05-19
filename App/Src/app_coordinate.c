@@ -6,12 +6,7 @@
 
 const Vector coordinate_gimbalOffset = {-0.07513f, 0.0f, 0.167f};
 
-Vector coordinate;
-
-void Coordinate_Init(void)
-{
-  coordinate = coordinate_gimbalOffset;
-}
+Vector coordinate = coordinate_gimbalOffset;
 
 Vector Coordinate_Get(void)
 {
