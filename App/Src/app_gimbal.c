@@ -136,8 +136,12 @@ void Gimbal_Tick(void)
       PID_Update(&gimbal_pid_yaw);
       // 计算前馈角速度
       float yaw_speed = (Attitude_GetYawSpeed() - gimbal_yaw_speed) / 6.0f;
+
+
       // 设置偏航电机速度
       QD4310_SetSpeed(gimbal_pid_yaw.output - yaw_speed * 20.0f);
+
+
       // QD4310_SetSpeed(-yaw_speed * 20);
     }
   }
@@ -151,8 +155,12 @@ void Gimbal_Tick(void)
       PID_Update(&gimbal_pid_pitch);
       // 计算前馈角速度
       float pitch_speed = (Attitude_GetPitchSpeed() - gimbal_pitch_speed) / 6.0f;
+
+
       // 设置俯仰电机速度
       DMH3510_SetSpeed(-(gimbal_pid_pitch.output));
+
+
       // float pitch_ctrl = 0;
       // DMH3510_SetSpeed(-(gimbal_pid_pitch.output - pitch_speed * 40.0f));
       // DMH3510_SetSpeed(pitch_speed * 20);

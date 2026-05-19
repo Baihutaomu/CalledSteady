@@ -30,12 +30,30 @@ struct PID_t aim_pid_y = {
 float aim_pid_target_pitch = 0.0f;
 float aim_pid_target_yaw = 0.0f;
 
+float aim_point_target_pitch = 0.0f;
+float aim_point_target_yaw = 0.0f;
+
 uint8_t aim;
 Vector aim_target;
 uint8_t aim_mode;
 
-void Aim_SetTarget(Vector target)
+void Aim_SetTarget(Vector target, uint8_t updateModel)
 {
+  if(updateModel) {
+    // 计算新目标点的瞄准方向
+    Vector cur = Coordinate_Get();
+    Vector dir = Vector_Sub(target, cur);
+    // 计算新目标点的瞄准角度
+    float new_pitch = Vector_Yaw(dir) / DtoR;
+    float new_yaw = Vector_Pitch(dir) / DtoR;
+    // 计算当次模型更新的角度变化量
+    float delta_pitch = new_pitch - aim_point_target_pitch;
+    float delta_yaw = new_yaw - aim_point_target_yaw;
+    // 用pid输出角补偿这个剧烈的变化
+    aim_pid_target_pitch -= delta_pitch;
+    aim_pid_target_yaw -= delta_yaw;
+  }
+
   aim_target = target;
 
   if(!aim) {
@@ -96,8 +114,8 @@ void Aim_Tick(void)
       Vector cur = Coordinate_Get();
       Vector dir = Vector_Sub(aim_target, cur);
       // 计算瞄准角度
-      float point_target_yaw = Vector_Yaw(dir) / DtoR;
-      float point_target_pitch = Vector_Pitch(dir) / DtoR;
+      aim_point_target_yaw = Vector_Yaw(dir) / DtoR;
+      aim_point_target_pitch = Vector_Pitch(dir) / DtoR;
 
       // 摄像头误差修正角度
       int16_t tx, ty;
@@ -111,8 +129,10 @@ void Aim_Tick(void)
 
       // 设定角度
       if(aim_mode != 0) {
-        Gimbal_SetYaw(point_target_yaw + aim_pid_target_yaw, dt_s);
-        Gimbal_SetPitch(point_target_pitch + aim_pid_target_pitch, dt_s);
+        Gimbal_SetYaw(aim_point_target_yaw + aim_pid_target_yaw, dt_s);
+        Gimbal_SetPitch(aim_point_target_pitch + aim_pid_target_pitch, dt_s);
+        // Gimbal_SetYaw(aim_point_target_yaw, dt_s);
+        // Gimbal_SetPitch(aim_point_target_pitch, dt_s);
       } else {
         Gimbal_SetYaw(aim_pid_target_yaw, dt_s);
         Gimbal_SetPitch(aim_pid_target_pitch, dt_s);

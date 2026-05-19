@@ -21,6 +21,8 @@
 #include "bsp_camera.h"
 #include "app_oracle.h"
 
+uint16_t app_time;
+
 void App_Init(void)
 {
   // 启动控制台串口
@@ -41,8 +43,6 @@ void App_Init(void)
   // 初始化陀螺仪
   OLED_Printf(1, 1, "MPU init...");
   MPU6050_Init();
-  // 初始化姿态模块
-  Attitude_Init();
   OLED_Clear();
 
   // 初始化摄像机接口
@@ -51,6 +51,8 @@ void App_Init(void)
   Camera_Init();
   OLED_Clear();
 
+  // 初始化姿态模块
+  Attitude_Init();
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
@@ -73,11 +75,9 @@ void App_Init(void)
       // 开启云台姿态闭环控制
       OLED_Printf(2, 1, "Gimbal start");
       Gimbal_Init();
-      HAL_Delay(10000);
       // 设置模式给Aim
       OLED_Printf(3, 1, "Aim start");
       Aim_SetMode(mode);
-      HAL_Delay(1000);
       // 开启目标拟合
       OLED_Printf(4, 1, "Oracle start");
       Oracle_Start(mode);
@@ -87,6 +87,8 @@ void App_Init(void)
     }
     OLED_Printf(1, 1, "Mode: %d", mode);
   }
+  OLED_Clear();
+  OLED_Printf(1, 1, "Hello Mode: %d", mode);
 }
 
 void App_Process(void)

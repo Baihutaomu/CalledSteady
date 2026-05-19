@@ -13,11 +13,11 @@
 #define PtoD 0.147f
 #define DtoR 0.01745329f
 
-#define WINDOW_SIZE 128
-#define MAX_ITER 128
+#define WINDOW_SIZE 64
+#define MAX_ITER 64
 
-// #define R 0.105f
-#define R 5.0f
+#define R 0.105f
+// #define R 5.0f
 
 typedef struct {
   float t;     // 观测时刻 (s)
@@ -32,11 +32,6 @@ typedef struct {
   float phi0;   // 初相位 Φ0
 } CirData_t;
 
-const Vector oracle_initPoint_mode1 = {
-  .x = 0.0f,
-  .y = 1.4f,
-  .z = 0.35f
-};
 const CirData_t oracle_initCircle_mode2 = {
   .xc = 0.0f,
   .yc = 1.4f,
@@ -65,13 +60,15 @@ uint8_t oracle_startCalculation = 0;
 Vector oracle_targetPoint;
 CirData_t oracle_targetCircle;
 
+uint8_t oracle_modelUpdate = 0;
+
 void Oracle_Start(uint8_t mode)
 {
   oracle_mode = mode;
 
   switch(oracle_mode) {
     case 1: {
-      oracle_targetPoint = oracle_initPoint_mode1;
+      oracle_targetPoint = (Vector){0.0f, 0.0f, 0.0f};
       break;
     }
     case 2: {
@@ -89,9 +86,24 @@ void Oracle_Start(uint8_t mode)
   }
 }
 
-uint8_t Oracle_FittingPoint(const ObsData_t *input, Vector *output)
+uint8_t Oracle_CircleIllegal(const CirData_t *c)
 {
-  return 0;
+  uint8_t ret = 0;
+  switch(oracle_mode) {
+    case 2: {
+      if(c->xc > 0.5f || c->xc < -0.5f) ret = 1;
+      if(c->yc > 1.9f || c->yc < 0.9f) ret = 1;
+      if(c->zc > 0.95f || c->zc < -0.05f) ret = 1;
+      break;
+    }
+    case 4: {
+      if(c->xc > -0.5f || c->xc < -1.5f) ret = 1;
+      if(c->yc > 0.9f || c->yc < -0.1f) ret = 1;
+      if(c->zc > 0.95f || c->zc < -0.05f) ret = 1;
+      break;
+    }
+  }
+  return ret;
 }
 
 uint8_t Oracle_FittingCircle(const ObsData_t *input, CirData_t *output)
@@ -104,7 +116,7 @@ uint8_t Oracle_FittingCircle(const ObsData_t *input, CirData_t *output)
   static Vector E[WINDOW_SIZE];
   static Vector J[WINDOW_SIZE][6];
 
-  static uint32_t curDataVolume = 0;// 当前数据量，装满滑动窗口前随读取数据次数递增
+  static uint32_t curDataVolume = 64;// 当前数据量，装满滑动窗口前随读取数据次数递增
   static uint32_t curIndex = 0;  // 当次数据索引
 
   // 获取当次测量值
@@ -232,7 +244,7 @@ uint8_t Oracle_FittingCircle(const ObsData_t *input, CirData_t *output)
     // 调用DSP库计算逆矩阵
     arm_status status = arm_mat_inverse_f32(&H, &invH);
     if(status != ARM_MATH_SUCCESS) {
-      return 1;
+      // return 1;
     }
 
     // 计算b向量
@@ -277,16 +289,27 @@ uint8_t Oracle_FittingCircle(const ObsData_t *input, CirData_t *output)
     output->phi0 += delta_phi0;
 
     // 如果步长很短，就推出循环
-    if(fabsf(delta_xc) < 1e-4 &&
-       fabsf(delta_yc) < 1e-4 &&
-       fabsf(delta_zc) < 1e-4 &&
-       fabsf(delta_alpha) < 1e-4 &&
-       fabsf(delta_omega) < 1e-4 &&
-       fabsf(delta_phi0) < 1e-4) {
-      break;
+    if(fabsf(delta_xc) < 1e-3 &&
+       fabsf(delta_yc) < 1e-3 &&
+       fabsf(delta_zc) < 1e-3 &&
+       fabsf(delta_alpha) < 1e-3 &&
+       fabsf(delta_omega) < 1e-3 &&
+       fabsf(delta_phi0) < 1e-3) {
+      // 迭代完成，理论上获得了最优参数
+      return 0;
     }
   }
-  // 迭代完成，理论上获得了最优参数
+  // 最终也没完成拟合
+  // 如果最终得数含有NaN，放弃本次拟合
+  if(isnanf(output->xc) || isnanf(output->yc) || isnanf(output->zc) ||
+     isnanf(output->alpha) || isnanf(output->omega) || isnanf(output->phi0)) {
+    return 1;
+  }
+  // 如果最终的圆参数过于离谱，放弃本次拟合
+  if(Oracle_CircleIllegal(output)) {
+    return 1;
+  }
+  // 否则保留本次结果
   return 0;
 }
 
@@ -294,6 +317,8 @@ void Oracle_Process(void)
 {
   if(oracle_startCalculation) {
     oracle_startCalculation = 0;
+
+    Timer_Start();
 
     // 获取观测数据
     int16_t target_x, target_y;
@@ -320,14 +345,11 @@ void Oracle_Process(void)
 
     // 根据模式进行目标点拟合
     switch(oracle_mode) {
-      case 1: {
-        oracle_targetPoint = oracle_initPoint_mode1;
-        break;
-      }
       case 2: {   // 静止状态对圆进行拟合
         CirData_t cirData = oracle_initCircle_mode2;
         if(!Oracle_FittingCircle(&obsData, &cirData)) {
           oracle_targetCircle = cirData;
+          oracle_modelUpdate = 1;
         }
         break;
       }
@@ -339,10 +361,13 @@ void Oracle_Process(void)
         CirData_t cirData = oracle_initCircle_mode4;
         if(!Oracle_FittingCircle(&obsData, &cirData)) {
           oracle_targetCircle = cirData;
+          oracle_modelUpdate = 1;
         }
         break;
       }
     }
+
+    OLED_Printf(2, 1, "time: %dms  ", Timer_Stop() / 10);
   }
 }
 
@@ -355,7 +380,7 @@ void Oracle_Tick(void)
     switch(oracle_mode) {
       case 1: case 3:{
         // 直接将目标点设为瞄准目标
-        Aim_SetTarget(oracle_targetPoint);
+        Aim_SetTarget(oracle_targetPoint, 0);
         break;
       }
       case 2: case 4: {
@@ -369,20 +394,19 @@ void Oracle_Tick(void)
         targetPoint.x = oracle_targetCircle.xc - R * cos_phi * sin_alpha;
         targetPoint.y = oracle_targetCircle.yc + R * cos_phi * cos_alpha;
         targetPoint.z = oracle_targetCircle.zc + R * sin_phi;
-        Aim_SetTarget(targetPoint);
+        Aim_SetTarget(targetPoint, oracle_modelUpdate);
+        oracle_modelUpdate = 0;
         break;
       }
       case 0: {
-        Aim_SetTarget((Vector){0.0f, 0.0f, 0.0f});
+        Aim_SetTarget((Vector){0.0f, 0.0f, 0.0f}, 0);
       }
     }
 
     // 定时启动拟合计算
-    if(oracle_mode && 0) {
-      if(++counter >= 1000) {
-        counter = 0;
-        oracle_startCalculation = 1;
-      }
+    if(++counter >= 1000) {
+      counter = 0;
+      oracle_startCalculation = 1;
     }
   }
 }
