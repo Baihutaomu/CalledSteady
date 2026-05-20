@@ -90,6 +90,7 @@ void Attitude_ReceiveCallback(
   static uint8_t init = 0;
   static float last_carYaw = 0.0f;
 
+  // 接收来自小车的偏航角信息
   if(ide == CAN_ID_STD && id == 0x7FD) {
     if(length == 4) {
       float carYaw = *(float*)data;

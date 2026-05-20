@@ -23,6 +23,19 @@
 
 uint16_t app_time;
 
+char app_cameraMode[][7] = {
+  "No tar",
+  "Ready "
+};
+char app_gimbalMode[][16] = {
+  "Test           ",
+  "C:S T:S        ",
+  "C:S T:D        ",
+  "C:D T:S        ",
+  "C:D T:D        ",
+  "Calibrate laser"
+};
+
 void App_Init(void)
 {
   // 启动控制台串口
@@ -60,7 +73,7 @@ void App_Init(void)
   uint8_t mode = 0;
   while(1) {
     if(Key_Clicked(KEY_1)) {
-      if(mode < 4) {
+      if(mode < 5) {
         ++mode;
       }
       // Laser_On();
@@ -75,6 +88,24 @@ void App_Init(void)
       // 开启云台姿态闭环控制
       OLED_Printf(2, 1, "Gimbal start");
       Gimbal_Init();
+      // 如果是模式1，主动寻找靶子
+      if(mode == 1) {
+        if(!Camera_Ready()) {
+          Gimbal_SetPitch(5.0f, 0.0f);
+          float tar_yaw = Attitude_GetYaw();
+          while(1) {
+            Gimbal_SetYaw(tar_yaw, 0.001f);
+            tar_yaw += 0.2f;
+            if(Camera_Ready()) {
+              break;
+            }
+            HAL_Delay(1);
+          }
+        }
+      } else {  // 否则等待手动寻找靶子
+        OLED_Printf(2, 1, "Waiting camera");
+        while(!Camera_Ready());
+      }
       // 设置模式给Aim
       OLED_Printf(3, 1, "Aim start");
       Aim_SetMode(mode);
@@ -83,12 +114,51 @@ void App_Init(void)
       Oracle_Start(mode);
       // 一段时间后开启激光
       Laser_DelayOn(1000);
+
+      // 如果为模式5，启动激光校准程序
+      if(mode == 5) {
+        OLED_Clear();
+        uint8_t cursor = 0;
+        while(1) {
+          if(Key_Clicked(KEY_1)) {
+            switch(cursor) {
+              case 0: *Aim_GetLaserXPtr() += 1.0f; break;
+              case 1: *Aim_GetLaserY80Ptr() += 1.0f; break;
+              case 2: *Aim_GetLaserY140Ptr() += 1.0f; break;
+            }
+          }
+          if(Key_Clicked(KEY_2)) {
+            switch(cursor) {
+              case 0: *Aim_GetLaserXPtr() -= 1.0f; break;
+              case 1: *Aim_GetLaserY80Ptr() -= 1.0f; break;
+              case 2: *Aim_GetLaserY140Ptr() -= 1.0f; break;
+            }
+          }
+          if(Key_Clicked(KEY_3)) {
+            if(++cursor >= 3) {
+              cursor = 0;
+            }
+          }
+          switch(cursor) {
+            case 0: Aim_SetMode(5); break;
+            case 1: Aim_SetMode(80); break;
+            case 2: Aim_SetMode(140); break;
+          }
+          OLED_Printf(1, 1, " X: %05.1f", *Aim_GetLaserXPtr());
+          OLED_Printf(2, 1, " Y80: %05.1f", *Aim_GetLaserY80Ptr());
+          OLED_Printf(3, 1, " Y140: %05.1f", *Aim_GetLaserY140Ptr());
+          OLED_Printf(cursor + 1, 1, ">");
+        }
+      }
+
       break;
     }
     OLED_Printf(1, 1, "Mode: %d", mode);
+    OLED_Printf(2, 1, "%s", app_gimbalMode[mode]);
+    OLED_Printf(3, 1, "Camera: %s", app_cameraMode[Camera_Ready()]);
   }
   OLED_Clear();
-  OLED_Printf(1, 1, "Hello Mode: %d", mode);
+  OLED_Printf(1, 1, "Gimbal Mode: %s", mode);
 }
 
 void App_Process(void)
@@ -102,8 +172,6 @@ void App_Process(void)
   if(Key_Clicked(KEY_3)) {
     Laser_On();
   }
-
-  Oracle_Process();
 }
 
 void App_Tick(void)
@@ -114,9 +182,6 @@ void App_Tick(void)
   // 更新陀螺仪数据和姿态
   MPU6050_Update();
   Attitude_Update(0.001f);
-
-  // 定时开启目标轨迹拟合
-  Oracle_Tick();
 
   // 云台计算和瞄准
   Aim_Tick();

@@ -7,10 +7,6 @@
 
 #define DtoR 0.01745329f
 
-#define AIM_LASER_X 125.0f
-#define AIM_LASER_Y_140 127.0f
-#define AIM_LASER_Y_80 121.0f
-
 struct PID_t aim_pid_x = {
   .kp = 0.001f,
   .ki = 0.0f,
@@ -33,6 +29,10 @@ float aim_pid_target_yaw = 0.0f;
 float aim_point_target_pitch = 0.0f;
 float aim_point_target_yaw = 0.0f;
 
+float Aim_laser_x = 119.0f;
+float Aim_laser_y_80 = 124.0f;
+float Aim_laser_y_140 = 130.0f;
+
 uint8_t aim;
 Vector aim_target;
 uint8_t aim_mode;
@@ -40,24 +40,24 @@ uint8_t aim_mode;
 void Aim_SetTarget(Vector target, uint8_t updateModel)
 {
   if(updateModel) {
-    // 计算新目标点的瞄准方向
-    Vector cur = Coordinate_Get();
-    Vector dir = Vector_Sub(target, cur);
-    // 计算新目标点的瞄准角度
-    float new_pitch = Vector_Yaw(dir) / DtoR;
-    float new_yaw = Vector_Pitch(dir) / DtoR;
-    // 计算当次模型更新的角度变化量
-    float delta_pitch = new_pitch - aim_point_target_pitch;
-    float delta_yaw = new_yaw - aim_point_target_yaw;
-    // 用pid输出角补偿这个剧烈的变化
-    aim_pid_target_pitch -= delta_pitch;
-    aim_pid_target_yaw -= delta_yaw;
+    // // 计算新目标点的瞄准方向
+    // Vector cur = Coordinate_Get();
+    // Vector dir = Vector_Sub(target, cur);
+    // // 计算新目标点的瞄准角度
+    // float new_yaw = Vector_Yaw(dir) / DtoR;
+    // float new_pitch = Vector_Pitch(dir) / DtoR;
+    // // 计算当次模型更新的角度变化量
+    // float delta_pitch = new_pitch - aim_point_target_pitch;
+    // float delta_yaw = new_yaw - aim_point_target_yaw;
+    // // 用pid输出角补偿这个剧烈的变化
+    // aim_pid_target_pitch -= delta_pitch;
+    // aim_pid_target_yaw -= delta_yaw;
   }
 
   aim_target = target;
 
   if(!aim) {
-    if(aim_mode != 0) {
+    if(aim_mode == 3 || aim_mode == 4) {
       // 计算瞄准方向
       Vector cur = Coordinate_Get();
       Vector dir = Vector_Sub(aim_target, cur);
@@ -85,19 +85,29 @@ void Aim_SetMode(uint8_t mode)
 
 float Aim_GetLaserX(void)
 {
-  return AIM_LASER_X;
+  return Aim_laser_x;
   // return laser_x;
 }
 
 float Aim_GetLaserY(void)
 {
-  if(aim_mode == 1 || aim_mode == 2) {
-    return AIM_LASER_Y_140;
+  if(aim_mode == 80) {
+    return Aim_laser_y_80;
+  }
+  if(aim_mode == 140) {
+    return Aim_laser_y_140;
+  }
+  if(aim_mode == 1 || aim_mode == 2 || aim_mode == 5) {
+    return (Aim_laser_y_140 + Aim_laser_y_80) / 2.0f;
   }
   Vector pos = Coordinate_Get();
-  return AIM_LASER_Y_80 + (AIM_LASER_Y_140 - AIM_LASER_Y_80) / 0.6f * (pos.x + 0.2f);
+  return Aim_laser_y_80 + (Aim_laser_y_140 - Aim_laser_y_80) / 0.6f * (pos.x + 0.2f);
   // return laser_y;
 }
+
+float *Aim_GetLaserXPtr(void) { return &Aim_laser_x; }
+float *Aim_GetLaserY80Ptr(void) { return &Aim_laser_y_80; }
+float *Aim_GetLaserY140Ptr(void) { return &Aim_laser_y_140; }
 
 void Aim_Tick(void)
 {
@@ -128,7 +138,7 @@ void Aim_Tick(void)
       aim_pid_target_pitch += aim_pid_y.output;
 
       // 设定角度
-      if(aim_mode != 0) {
+      if(aim_mode == 3 || aim_mode == 4) {
         Gimbal_SetYaw(aim_point_target_yaw + aim_pid_target_yaw, dt_s);
         Gimbal_SetPitch(aim_point_target_pitch + aim_pid_target_pitch, dt_s);
         // Gimbal_SetYaw(aim_point_target_yaw, dt_s);

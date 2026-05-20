@@ -5,6 +5,7 @@
 #include "algo_vector.h"
 
 void Camera_Init(void);
+uint8_t Camera_Ready(void);
 void Camera_GetTarPos(int16_t *x, int16_t *y);
 void Camera_GetAttitude(float *pitch, float *yaw);
 Vector Camera_GetPosition(void);

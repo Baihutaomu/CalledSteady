@@ -20,8 +20,11 @@ uint32_t camera_frameCount;
 void Camera_Init(void)
 {
   Camera_Port_Init();
+}
 
-  while(Camera_GetFrameHead() != CAMERA_FRAME_HEAD);
+uint8_t Camera_Ready(void)
+{
+  return Camera_GetFrameHead() == CAMERA_FRAME_HEAD;
 }
 
 void Camera_GetTarPos(int16_t *x, int16_t *y)

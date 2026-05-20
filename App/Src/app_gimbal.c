@@ -45,12 +45,12 @@ void Gimbal_SetPitch(float pitch, float dt)
 {
   static float last_pitch;
 
-  // 角度限幅至±60°
-  if(pitch > 60.0f) {
-    pitch = 60.0f;
+  // 角度限幅至±45°
+  if(pitch > 45.0f) {
+    pitch = 45.0f;
   }
-  if(pitch < -60.0f) {
-    pitch = -60.0f;
+  if(pitch < -45.0f) {
+    pitch = -45.0f;
   }
   gimbal_pid_pitch.target = pitch;
 
