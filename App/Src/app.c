@@ -148,6 +148,7 @@ void App_Init(void)
           OLED_Printf(2, 1, " Y80: %05.1f", *Aim_GetLaserY80Ptr());
           OLED_Printf(3, 1, " Y140: %05.1f", *Aim_GetLaserY140Ptr());
           OLED_Printf(cursor + 1, 1, ">");
+          HAL_Delay(10);
         }
       }
 
@@ -158,7 +159,7 @@ void App_Init(void)
     OLED_Printf(3, 1, "Camera: %s", app_cameraMode[Camera_Ready()]);
   }
   OLED_Clear();
-  OLED_Printf(1, 1, "Gimbal Mode: %s", mode);
+  OLED_Printf(1, 1, "Gimbal Mode: %d", mode);
 }
 
 void App_Process(void)
